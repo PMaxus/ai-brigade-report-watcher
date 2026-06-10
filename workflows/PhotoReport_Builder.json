@@ -1,0 +1,1498 @@
+{
+    "name":  "PhotoReport Builder",
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "workflowInputs":  {
+                                                                "values":  [
+                                                                               {
+                                                                                   "name":  "brigade_id",
+                                                                                   "type":  "number"
+                                                                               }
+                                                                           ]
+                                                            }
+                                     },
+                      "id":  "ewf_trigger",
+                      "name":  "When Executed by Another Workflow",
+                      "type":  "n8n-nodes-base.executeWorkflowTrigger",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       208,
+                                       400
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "select",
+                                         "schema":  {
+                                                        "__rl":  true,
+                                                        "mode":  "list",
+                                                        "value":  "portfolio_demo",
+                                                        "cachedResultName":  "portfolio_demo"
+                                                    },
+                                         "table":  {
+                                                       "__rl":  true,
+                                                       "mode":  "list",
+                                                       "value":  "brigades",
+                                                       "cachedResultName":  "brigades"
+                                                   },
+                                         "returnAll":  true,
+                                         "where":  {
+                                                       "values":  [
+                                                                      {
+                                                                          "column":  "id",
+                                                                          "value":  "={{ $json.brigade_id }}"
+                                                                      }
+                                                                  ]
+                                                   },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "pg_select_brigade",
+                      "name":  "PG: SELECT brigade",
+                      "type":  "n8n-nodes-base.postgres",
+                      "typeVersion":  2.6,
+                      "position":  [
+                                       432,
+                                       400
+                                   ],
+                      "credentials":  {
+                                          "postgres":  {
+                                                           "id":  "",
+                                                           "name":  "Postgres account"
+                                                       }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "select",
+                                         "schema":  {
+                                                        "__rl":  true,
+                                                        "mode":  "list",
+                                                        "value":  "portfolio_demo",
+                                                        "cachedResultName":  "portfolio_demo"
+                                                    },
+                                         "table":  {
+                                                       "__rl":  true,
+                                                       "mode":  "list",
+                                                       "value":  "objects",
+                                                       "cachedResultName":  "objects"
+                                                   },
+                                         "returnAll":  true,
+                                         "where":  {
+                                                       "values":  [
+                                                                      {
+                                                                          "column":  "id",
+                                                                          "value":  "={{ $json.current_object_id }}"
+                                                                      }
+                                                                  ]
+                                                   },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "pg_select_object",
+                      "name":  "PG: SELECT object",
+                      "type":  "n8n-nodes-base.postgres",
+                      "typeVersion":  2.6,
+                      "position":  [
+                                       640,
+                                       400
+                                   ],
+                      "credentials":  {
+                                          "postgres":  {
+                                                           "id":  "",
+                                                           "name":  "Postgres account"
+                                                       }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "c1",
+                                                                                     "name":  "brigade_id",
+                                                                                     "value":  "={{ $(\u0027PG: SELECT brigade\u0027).item.json.id }}",
+                                                                                     "type":  "number"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "c2",
+                                                                                     "name":  "brigade_chat_id",
+                                                                                     "value":  "={{ $(\u0027PG: SELECT brigade\u0027).item.json.chat_id }}",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "c3",
+                                                                                     "name":  "brigade_name",
+                                                                                     "value":  "={{ $(\u0027PG: SELECT brigade\u0027).item.json.name }}",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "c4",
+                                                                                     "name":  "object_id",
+                                                                                     "value":  "={{ $json.id }}",
+                                                                                     "type":  "number"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "c5",
+                                                                                     "name":  "object_name",
+                                                                                     "value":  "={{ $json.name }}",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "c6",
+                                                                                     "name":  "object_address",
+                                                                                     "value":  "={{ $json.address || \u0027\u0027 }}",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "c7",
+                                                                                     "name":  "manager_chat_id",
+                                                                                     "value":  "={{ $json.manager_chat_id }}",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "c8",
+                                                                                     "name":  "report_date",
+                                                                                     "value":  "={{ $now.format(\u0027yyyy-MM-dd\u0027) }}",
+                                                                                     "type":  "string"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "set_ctx",
+                      "name":  "Set: ctx",
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       864,
+                                       400
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "select",
+                                         "schema":  {
+                                                        "__rl":  true,
+                                                        "mode":  "list",
+                                                        "value":  "portfolio_demo",
+                                                        "cachedResultName":  "portfolio_demo"
+                                                    },
+                                         "table":  {
+                                                       "__rl":  true,
+                                                       "mode":  "list",
+                                                       "value":  "pending_items",
+                                                       "cachedResultName":  "pending_items"
+                                                   },
+                                         "returnAll":  true,
+                                         "where":  {
+                                                       "values":  [
+                                                                      {
+                                                                          "column":  "brigade_id",
+                                                                          "value":  "={{ $(\u0027Set: ctx\u0027).item.json.brigade_id }}"
+                                                                      },
+                                                                      {
+                                                                          "column":  "processed",
+                                                                          "value":  "false"
+                                                                      }
+                                                                  ]
+                                                   },
+                                         "sort":  {
+                                                      "values":  [
+                                                                     {
+                                                                         "column":  "created_at"
+                                                                     }
+                                                                 ]
+                                                  },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "pg_select_pending",
+                      "name":  "PG: SELECT pending",
+                      "type":  "n8n-nodes-base.postgres",
+                      "typeVersion":  2.6,
+                      "position":  [
+                                       1088,
+                                       400
+                                   ],
+                      "credentials":  {
+                                          "postgres":  {
+                                                           "id":  "",
+                                                           "name":  "Postgres account"
+                                                       }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "rules":  {
+                                                       "values":  [
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  3
+                                                                                                         },
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "leftValue":  "={{ $json.kind }}",
+                                                                                                                    "rightValue":  "photo",
+                                                                                                                    "operator":  {
+                                                                                                                                     "type":  "string",
+                                                                                                                                     "operation":  "equals"
+                                                                                                                                 },
+                                                                                                                    "id":  "1bad601f-ad7b-495f-846f-cb54913d99ff"
+                                                                                                                }
+                                                                                                            ],
+                                                                                             "combinator":  "and"
+                                                                                         },
+                                                                          "renameOutput":  true,
+                                                                          "outputKey":  "photo"
+                                                                      },
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  3
+                                                                                                         },
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "leftValue":  "={{ $json.kind }}",
+                                                                                                                    "rightValue":  "voice",
+                                                                                                                    "operator":  {
+                                                                                                                                     "type":  "string",
+                                                                                                                                     "operation":  "equals"
+                                                                                                                                 },
+                                                                                                                    "id":  "3555d76d-8b49-458f-8d5d-39aaacf3f9a0"
+                                                                                                                }
+                                                                                                            ],
+                                                                                             "combinator":  "and"
+                                                                                         },
+                                                                          "renameOutput":  true,
+                                                                          "outputKey":  "voice"
+                                                                      },
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  3
+                                                                                                         },
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "leftValue":  "={{ $json.kind }}",
+                                                                                                                    "rightValue":  "text",
+                                                                                                                    "operator":  {
+                                                                                                                                     "type":  "string",
+                                                                                                                                     "operation":  "equals"
+                                                                                                                                 },
+                                                                                                                    "id":  "8c17c92f-4460-434b-925f-737ed821cecc"
+                                                                                                                }
+                                                                                                            ],
+                                                                                             "combinator":  "and"
+                                                                                         },
+                                                                          "renameOutput":  true,
+                                                                          "outputKey":  "text"
+                                                                      }
+                                                                  ]
+                                                   },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "switch_kind",
+                      "name":  "Switch: kind",
+                      "type":  "n8n-nodes-base.switch",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       1312,
+                                       400
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "resource":  "file",
+                                         "fileId":  "={{ $json.telegram_file_id }}",
+                                         "additionalFields":  {
+
+                                                              }
+                                     },
+                      "id":  "tg_getfile_photo",
+                      "name":  "TG: getFile (photo)",
+                      "type":  "n8n-nodes-base.telegram",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       1552,
+                                       224
+                                   ],
+                      "credentials":  {
+                                          "telegramApi":  {
+                                                              "id":  "",
+                                                              "name":  "Telegram account"
+                                                          }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+
+                                     },
+                      "id":  "merge_voice_text",
+                      "name":  "Merge: voice+text",
+                      "type":  "n8n-nodes-base.merge",
+                      "typeVersion":  3.2,
+                      "position":  [
+                                       1552,
+                                       480
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+
+                                     },
+                      "id":  "merge_all",
+                      "name":  "Merge: all",
+                      "type":  "n8n-nodes-base.merge",
+                      "typeVersion":  3.2,
+                      "position":  [
+                                       1760,
+                                       400
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const items = $input.all();\nconst out = { json: { voice_text: \u0027\u0027, text_body: \u0027\u0027, photo_count: 0 }, binary: {} };\nconst voices = [];\nconst texts = [];\nlet photoIdx = 0;\n\nfor (const item of items) {\n  const kind = item.json \u0026\u0026 item.json.kind;\n  const hasBinaryPhoto = item.binary \u0026\u0026 item.binary.data;\n\n  if (hasBinaryPhoto) {\n    out.binary[`image_${photoIdx}`] = item.binary.data;\n    photoIdx++;\n  } else if (kind === \u0027voice\u0027 \u0026\u0026 item.json.transcript) {\n    voices.push(item.json.transcript);\n  } else if (kind === \u0027text\u0027 \u0026\u0026 item.json.body) {\n    texts.push(item.json.body);\n  }\n}\n\nout.json.voice_text = voices.join(\u0027\\n\\n\u0027);\nout.json.text_body = texts.join(\u0027\\n\\n\u0027);\nout.json.photo_count = photoIdx;\nout.json.brigade_id = $(\u0027Set: ctx\u0027).first().json.brigade_id;\nout.json.brigade_name = $(\u0027Set: ctx\u0027).first().json.brigade_name;\nout.json.object_id = $(\u0027Set: ctx\u0027).first().json.object_id;\nout.json.object_name = $(\u0027Set: ctx\u0027).first().json.object_name;\nout.json.report_date = $(\u0027Set: ctx\u0027).first().json.report_date;\n\nout.pairedItem = items.map((_, i) =\u003e ({ item: i }));\nreturn [out];"
+                                     },
+                      "id":  "code_aggregate",
+                      "name":  "Code: aggregate items",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1984,
+                                       400
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "=Получен доклад с объекта «{{ $json.object_name }}» от бригады «{{ $json.brigade_name }}» за {{ $json.report_date }}.\n\nГолосовой комментарий бригадира:\n{{ $json.voice_text || \u0027— нет —\u0027 }}\n\nТекстовые комментарии:\n{{ $json.text_body || \u0027— нет —\u0027 }}\n\nФотографий приложено: {{ $json.photo_count }}. Проанализируй их вместе с комментариями выше.\n\nСобери сводку в строгом JSON-формате согласно схеме.",
+                                         "hasOutputParser":  true,
+                                         "options":  {
+                                                         "systemMessage":  "[PROMPT REDACTED - see README]",
+                                                         "passthroughBinaryImages":  true
+                                                     }
+                                     },
+                      "id":  "ai_agent",
+                      "name":  "AI Agent: Анализ доклада",
+                      "type":  "@n8n/n8n-nodes-langchain.agent",
+                      "typeVersion":  3.1,
+                      "position":  [
+                                       2240,
+                                       400
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "model":  "openai/gpt-5.4-mini",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "lm_openrouter",
+                      "name":  "OpenRouter Chat Model",
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+                      "typeVersion":  1,
+                      "position":  [
+                                       2208,
+                                       624
+                                   ],
+                      "credentials":  {
+                                          "openRouterApi":  {
+                                                                "id":  "",
+                                                                "name":  "OpenRouter account"
+                                                            }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "jsonSchemaExample":  "{\n  \"summary\": \"На объекте выполнена стяжка пола. Замечены трещины на стяжке в двух местах — требуется вмешательство до продолжения работ.\",\n  \"priority\": \"critical\",\n  \"defects\": [\n    {\n      \"severity\": \"critical\",\n      \"what\": \"Трещина в стяжке пола\",\n      \"where_loc\": \"Комната 1, возле входа\"\n    }\n  ],\n  \"done_items\": [\n    \"Стяжка выполнена по всей площади\"\n  ],\n  \"questions_to_brigade\": [\n    \"Сколько времени прошло после заливки?\"\n  ]\n}"
+                                     },
+                      "id":  "parser_structured",
+                      "name":  "Structured Output Parser",
+                      "type":  "@n8n/n8n-nodes-langchain.outputParserStructured",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       2432,
+                                       624
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "r1",
+                                                                                     "name":  "brigade_id",
+                                                                                     "value":  "={{ $(\u0027Set: ctx\u0027).item.json.brigade_id }}",
+                                                                                     "type":  "number"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "r2",
+                                                                                     "name":  "object_id",
+                                                                                     "value":  "={{ $(\u0027Set: ctx\u0027).item.json.object_id }}",
+                                                                                     "type":  "number"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "r3",
+                                                                                     "name":  "report_date",
+                                                                                     "value":  "={{ $(\u0027Set: ctx\u0027).item.json.report_date }}",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "r4",
+                                                                                     "name":  "priority",
+                                                                                     "value":  "={{ $json.output.priority }}",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "r5",
+                                                                                     "name":  "summary",
+                                                                                     "value":  "={{ $json.output.summary }}",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "r6",
+                                                                                     "name":  "extracted",
+                                                                                     "value":  "={{ JSON.stringify($json.output) }}",
+                                                                                     "type":  "string"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "set_report_row",
+                      "name":  "Set: report row",
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       2512,
+                                       400
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "schema":  {
+                                                        "__rl":  true,
+                                                        "mode":  "list",
+                                                        "value":  "portfolio_demo",
+                                                        "cachedResultName":  "portfolio_demo"
+                                                    },
+                                         "table":  {
+                                                       "__rl":  true,
+                                                       "mode":  "list",
+                                                       "value":  "reports",
+                                                       "cachedResultName":  "reports"
+                                                   },
+                                         "columns":  {
+                                                         "mappingMode":  "autoMapInputData",
+                                                         "value":  {
+
+                                                                   },
+                                                         "matchingColumns":  [
+                                                                                 "id"
+                                                                             ],
+                                                         "schema":  [
+                                                                        {
+                                                                            "id":  "id",
+                                                                            "displayName":  "id",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  true,
+                                                                            "display":  true,
+                                                                            "type":  "number",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "brigade_id",
+                                                                            "displayName":  "brigade_id",
+                                                                            "required":  true,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "number",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "object_id",
+                                                                            "displayName":  "object_id",
+                                                                            "required":  true,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "number",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "report_date",
+                                                                            "displayName":  "report_date",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "dateTime",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "priority",
+                                                                            "displayName":  "priority",
+                                                                            "required":  true,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "summary",
+                                                                            "displayName":  "summary",
+                                                                            "required":  true,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "extracted",
+                                                                            "displayName":  "extracted",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "object",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "created_at",
+                                                                            "displayName":  "created_at",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "dateTime",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        }
+                                                                    ],
+                                                         "attemptToConvertTypes":  true,
+                                                         "convertFieldsToString":  false
+                                                     },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "pg_insert_reports",
+                      "name":  "PG: INSERT reports",
+                      "type":  "n8n-nodes-base.postgres",
+                      "typeVersion":  2.6,
+                      "position":  [
+                                       2688,
+                                       400
+                                   ],
+                      "credentials":  {
+                                          "postgres":  {
+                                                           "id":  "",
+                                                           "name":  "Postgres account"
+                                                       }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "fieldToSplitOut":  "extracted_json.defects",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "split_defects_pg",
+                      "name":  "Split: defects (PG)",
+                      "type":  "n8n-nodes-base.splitOut",
+                      "typeVersion":  1,
+                      "position":  [
+                                       2912,
+                                       112
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "d1",
+                                                                                     "name":  "report_id",
+                                                                                     "value":  "={{ $(\u0027PG: INSERT reports\u0027).item.json.id }}",
+                                                                                     "type":  "number"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "d2",
+                                                                                     "name":  "severity",
+                                                                                     "value":  "={{ $json.severity }}",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "d3",
+                                                                                     "name":  "what",
+                                                                                     "value":  "={{ $json.what }}",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "d4",
+                                                                                     "name":  "where_loc",
+                                                                                     "value":  "={{ $json.where_loc || \u0027\u0027 }}",
+                                                                                     "type":  "string"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "set_defect_pg_row",
+                      "name":  "Set: defect row (PG)",
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       3120,
+                                       112
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "schema":  {
+                                                        "__rl":  true,
+                                                        "mode":  "list",
+                                                        "value":  "portfolio_demo",
+                                                        "cachedResultName":  "portfolio_demo"
+                                                    },
+                                         "table":  {
+                                                       "__rl":  true,
+                                                       "mode":  "list",
+                                                       "value":  "report_defects",
+                                                       "cachedResultName":  "report_defects"
+                                                   },
+                                         "columns":  {
+                                                         "mappingMode":  "autoMapInputData",
+                                                         "value":  {
+
+                                                                   },
+                                                         "matchingColumns":  [
+                                                                                 "id"
+                                                                             ],
+                                                         "schema":  [
+                                                                        {
+                                                                            "id":  "id",
+                                                                            "displayName":  "id",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  true,
+                                                                            "display":  true,
+                                                                            "type":  "number",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "report_id",
+                                                                            "displayName":  "report_id",
+                                                                            "required":  true,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "number",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "severity",
+                                                                            "displayName":  "severity",
+                                                                            "required":  true,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "what",
+                                                                            "displayName":  "what",
+                                                                            "required":  true,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "where_loc",
+                                                                            "displayName":  "where_loc",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        }
+                                                                    ],
+                                                         "attemptToConvertTypes":  true,
+                                                         "convertFieldsToString":  false
+                                                     },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "pg_insert_defects",
+                      "name":  "PG: INSERT report_defects",
+                      "type":  "n8n-nodes-base.postgres",
+                      "typeVersion":  2.6,
+                      "position":  [
+                                       3344,
+                                       112
+                                   ],
+                      "credentials":  {
+                                          "postgres":  {
+                                                           "id":  "",
+                                                           "name":  "Postgres account"
+                                                       }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "ex1",
+                                                                                     "name":  "extracted_json",
+                                                                                     "value":  "={{ $(\u0027AI Agent: Анализ доклада\u0027).item.json.output }}",
+                                                                                     "type":  "object"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "ex2",
+                                                                                     "name":  "summary",
+                                                                                     "value":  "={{ $(\u0027PG: INSERT reports\u0027).item.json.summary }}",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "ex3",
+                                                                                     "name":  "priority",
+                                                                                     "value":  "={{ $(\u0027PG: INSERT reports\u0027).item.json.priority }}",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "ex4",
+                                                                                     "name":  "report_id",
+                                                                                     "value":  "={{ $(\u0027PG: INSERT reports\u0027).item.json.id }}",
+                                                                                     "type":  "number"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "ex5",
+                                                                                     "name":  "report_date",
+                                                                                     "value":  "={{ $(\u0027Set: ctx\u0027).item.json.report_date }}",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "ex6",
+                                                                                     "name":  "brigade_name",
+                                                                                     "value":  "={{ $(\u0027Set: ctx\u0027).item.json.brigade_name }}",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "ex7",
+                                                                                     "name":  "object_name",
+                                                                                     "value":  "={{ $(\u0027Set: ctx\u0027).item.json.object_name }}",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "ex8",
+                                                                                     "name":  "manager_chat_id",
+                                                                                     "value":  "={{ $(\u0027Set: ctx\u0027).item.json.manager_chat_id }}",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "ex9",
+                                                                                     "name":  "brigade_chat_id",
+                                                                                     "value":  "={{ $(\u0027Set: ctx\u0027).item.json.brigade_chat_id }}",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "ex10",
+                                                                                     "name":  "photo_count",
+                                                                                     "value":  "={{ $(\u0027Code: aggregate items\u0027).item.json.photo_count }}",
+                                                                                     "type":  "number"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "set_extract_jsonb",
+                      "name":  "Set: parse extracted",
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       2912,
+                                       400
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "append",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "YOUR_GOOGLE_SHEET_ID",
+                                                            "mode":  "list",
+                                                            "cachedResultName":  "Для демонастрации воркфлоу по бригадам",
+                                                            "cachedResultUrl":  "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "value":  153248528,
+                                                           "mode":  "list",
+                                                           "cachedResultName":  "Отчеты",
+                                                           "cachedResultUrl":  "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=153248528"
+                                                       },
+                                         "columns":  {
+                                                         "mappingMode":  "defineBelow",
+                                                         "value":  {
+                                                                       "Дата":  "={{ $json.report_date }}",
+                                                                       "Бригада":  "={{ $json.brigade_name }}",
+                                                                       "Объект":  "={{ $json.object_name }}",
+                                                                       "Приоритет":  "={{ $json.priority }}",
+                                                                       "Резюме":  "={{ $json.summary }}",
+                                                                       "Критич.":  "={{ ($json.extracted_json.defects || []).filter(d =\u003e d.severity === \u0027critical\u0027).length }}",
+                                                                       "Внимание":  "={{ ($json.extracted_json.defects || []).filter(d =\u003e d.severity === \u0027attention\u0027).length }}",
+                                                                       "Норма":  "={{ ($json.extracted_json.defects || []).filter(d =\u003e d.severity === \u0027normal\u0027).length }}"
+                                                                   },
+                                                         "matchingColumns":  [
+
+                                                                             ],
+                                                         "schema":  [
+                                                                        {
+                                                                            "id":  "Дата",
+                                                                            "displayName":  "Дата",
+                                                                            "type":  "string",
+                                                                            "display":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Бригада",
+                                                                            "displayName":  "Бригада",
+                                                                            "type":  "string",
+                                                                            "display":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Объект",
+                                                                            "displayName":  "Объект",
+                                                                            "type":  "string",
+                                                                            "display":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Приоритет",
+                                                                            "displayName":  "Приоритет",
+                                                                            "type":  "string",
+                                                                            "display":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Резюме",
+                                                                            "displayName":  "Резюме",
+                                                                            "type":  "string",
+                                                                            "display":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Критич.",
+                                                                            "displayName":  "Критич.",
+                                                                            "type":  "string",
+                                                                            "display":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Внимание",
+                                                                            "displayName":  "Внимание",
+                                                                            "type":  "string",
+                                                                            "display":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Норма",
+                                                                            "displayName":  "Норма",
+                                                                            "type":  "string",
+                                                                            "display":  true
+                                                                        }
+                                                                    ]
+                                                     },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "gs_append_report",
+                      "name":  "GSheets: append Отчёты",
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.7,
+                      "position":  [
+                                       3120,
+                                       352
+                                   ],
+                      "credentials":  {
+                                          "googleSheetsOAuth2Api":  {
+                                                                        "id":  "",
+                                                                        "name":  "Google Sheets account"
+                                                                    }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "fieldToSplitOut":  "extracted_json.defects",
+                                         "include":  "allOtherFields",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "split_defects_gs",
+                      "name":  "Split: defects (GS)",
+                      "type":  "n8n-nodes-base.splitOut",
+                      "typeVersion":  1,
+                      "position":  [
+                                       3120,
+                                       560
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "append",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "YOUR_GOOGLE_SHEET_ID",
+                                                            "mode":  "list",
+                                                            "cachedResultName":  "Для демонастрации воркфлоу по бригадам",
+                                                            "cachedResultUrl":  "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "value":  "gid=0",
+                                                           "mode":  "list",
+                                                           "cachedResultName":  "Замечания",
+                                                           "cachedResultUrl":  "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
+                                                       },
+                                         "columns":  {
+                                                         "mappingMode":  "defineBelow",
+                                                         "value":  {
+                                                                       "Дата":  "={{ $json.report_date }}",
+                                                                       "Бригада":  "={{ $json.brigade_name }}",
+                                                                       "Объект":  "={{ $json.object_name }}",
+                                                                       "Серьезность":  "={{ $json[\"extracted_json.defects\"].severity }}",
+                                                                       "Что":  "={{ $json[\"extracted_json.defects\"].what }}",
+                                                                       "Где":  "={{ $json[\"extracted_json.defects\"].where_loc || \u0027\u0027 }}"
+                                                                   },
+                                                         "matchingColumns":  [
+
+                                                                             ],
+                                                         "schema":  [
+                                                                        {
+                                                                            "id":  "Дата",
+                                                                            "displayName":  "Дата",
+                                                                            "type":  "string",
+                                                                            "display":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Бригада",
+                                                                            "displayName":  "Бригада",
+                                                                            "type":  "string",
+                                                                            "display":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Объект",
+                                                                            "displayName":  "Объект",
+                                                                            "type":  "string",
+                                                                            "display":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Серьезность",
+                                                                            "displayName":  "Серьезность",
+                                                                            "type":  "string",
+                                                                            "display":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Что",
+                                                                            "displayName":  "Что",
+                                                                            "type":  "string",
+                                                                            "display":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Где",
+                                                                            "displayName":  "Где",
+                                                                            "type":  "string",
+                                                                            "display":  true
+                                                                        }
+                                                                    ]
+                                                     },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "gs_append_defect",
+                      "name":  "GSheets: append Замечания",
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.7,
+                      "position":  [
+                                       3344,
+                                       560
+                                   ],
+                      "credentials":  {
+                                          "googleSheetsOAuth2Api":  {
+                                                                        "id":  "",
+                                                                        "name":  "Google Sheets account"
+                                                                    }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "chatId":  "={{ $json.brigade_chat_id }}",
+                                         "text":  "=✅ *Отчёт принят*\n\nОбъект: *{{ $json.object_name }}*\nПриоритет: *{{ $json.priority }}*\n\n{{ $json.summary }}",
+                                         "additionalFields":  {
+                                                                  "appendAttribution":  false,
+                                                                  "parse_mode":  "Markdown"
+                                                              }
+                                     },
+                      "id":  "tg_brigade_done",
+                      "name":  "TG: Бригадиру — принято",
+                      "type":  "n8n-nodes-base.telegram",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       3120,
+                                       720
+                                   ],
+                      "credentials":  {
+                                          "telegramApi":  {
+                                                              "id":  "",
+                                                              "name":  "Telegram account"
+                                                          }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "rules":  {
+                                                       "values":  [
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "loose"
+                                                                                                         },
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "leftValue":  "={{ $json.priority }}",
+                                                                                                                    "rightValue":  "critical",
+                                                                                                                    "operator":  {
+                                                                                                                                     "type":  "string",
+                                                                                                                                     "operation":  "equals"
+                                                                                                                                 }
+                                                                                                                }
+                                                                                                            ],
+                                                                                             "combinator":  "and"
+                                                                                         },
+                                                                          "renameOutput":  true,
+                                                                          "outputKey":  "critical"
+                                                                      }
+                                                                  ]
+                                                   },
+                                         "options":  {
+                                                         "fallbackOutput":  "extra",
+                                                         "renameFallbackOutput":  "other"
+                                                     }
+                                     },
+                      "id":  "switch_priority",
+                      "name":  "Switch: priority",
+                      "type":  "n8n-nodes-base.switch",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       3120,
+                                       912
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "chatId":  "={{ $json.manager_chat_id }}",
+                                         "text":  "=🚨 *КРИТИЧЕСКОЕ* — {{ $json.brigade_name }} / {{ $json.object_name }}\nДата: {{ $json.report_date }}\n\n*Резюме:*\n{{ $json.summary }}\n\n*Критические замечания:*\n{{ ($json.extracted_json.defects || []).filter(d =\u003e d.severity === \u0027critical\u0027).map(d =\u003e \u0027• \u0027 + d.what + (d.where_loc ? \u0027 — \u0027 + d.where_loc : \u0027\u0027)).join(String.fromCharCode(10)) }}",
+                                         "additionalFields":  {
+                                                                  "appendAttribution":  false,
+                                                                  "parse_mode":  "Markdown"
+                                                              }
+                                     },
+                      "id":  "tg_manager_critical",
+                      "name":  "TG: Руководителю 🚨",
+                      "type":  "n8n-nodes-base.telegram",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       3344,
+                                       832
+                                   ],
+                      "credentials":  {
+                                          "telegramApi":  {
+                                                              "id":  "",
+                                                              "name":  "Telegram account"
+                                                          }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "chatId":  "={{ $json.manager_chat_id }}",
+                                         "text":  "=📝 *Дайджест* — {{ $json.brigade_name }} / {{ $json.object_name }}\nДата: {{ $json.report_date }} — приоритет *{{ $json.priority }}*\n\n{{ $json.summary }}\n\n*Замечания:*\n{{ ($json.extracted_json.defects || []).map(d =\u003e \u0027• [\u0027 + d.severity + \u0027] \u0027 + d.what + (d.where_loc ? \u0027 — \u0027 + d.where_loc : \u0027\u0027)).join(String.fromCharCode(10)) || \u0027— нет —\u0027 }}",
+                                         "additionalFields":  {
+                                                                  "appendAttribution":  false,
+                                                                  "parse_mode":  "Markdown"
+                                                              }
+                                     },
+                      "id":  "tg_manager_normal",
+                      "name":  "TG: Руководителю (дайджест)",
+                      "type":  "n8n-nodes-base.telegram",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       3344,
+                                       976
+                                   ],
+                      "credentials":  {
+                                          "telegramApi":  {
+                                                              "id":  "",
+                                                              "name":  "Telegram account"
+                                                          }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "deleteTable",
+                                         "schema":  {
+                                                        "__rl":  true,
+                                                        "mode":  "list",
+                                                        "value":  "portfolio_demo",
+                                                        "cachedResultName":  "portfolio_demo"
+                                                    },
+                                         "table":  {
+                                                       "__rl":  true,
+                                                       "mode":  "list",
+                                                       "value":  "pending_items",
+                                                       "cachedResultName":  "pending_items"
+                                                   },
+                                         "deleteCommand":  "delete",
+                                         "where":  {
+                                                       "values":  [
+                                                                      {
+                                                                          "column":  "brigade_id",
+                                                                          "value":  "={{ $(\u0027Set: ctx\u0027).item.json.brigade_id }}"
+                                                                      },
+                                                                      {
+                                                                          "column":  "processed",
+                                                                          "value":  "false"
+                                                                      }
+                                                                  ]
+                                                   },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "pg_delete_pending",
+                      "name":  "PG: DELETE pending",
+                      "type":  "n8n-nodes-base.postgres",
+                      "typeVersion":  2.6,
+                      "position":  [
+                                       3120,
+                                       1104
+                                   ],
+                      "credentials":  {
+                                          "postgres":  {
+                                                           "id":  "",
+                                                           "name":  "Postgres account"
+                                                       }
+                                      }
+                  }
+              ],
+    "connections":  {
+                        "When Executed by Another Workflow":  {
+                                                                  "main":  [
+                                                                               [
+                                                                                   {
+                                                                                       "node":  "PG: SELECT brigade",
+                                                                                       "type":  "main",
+                                                                                       "index":  0
+                                                                                   }
+                                                                               ]
+                                                                           ]
+                                                              },
+                        "PG: SELECT brigade":  {
+                                                   "main":  [
+                                                                [
+                                                                    {
+                                                                        "node":  "PG: SELECT object",
+                                                                        "type":  "main",
+                                                                        "index":  0
+                                                                    }
+                                                                ]
+                                                            ]
+                                               },
+                        "PG: SELECT object":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "Set: ctx",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "Set: ctx":  {
+                                         "main":  [
+                                                      [
+                                                          {
+                                                              "node":  "PG: SELECT pending",
+                                                              "type":  "main",
+                                                              "index":  0
+                                                          }
+                                                      ]
+                                                  ]
+                                     },
+                        "PG: SELECT pending":  {
+                                                   "main":  [
+                                                                [
+                                                                    {
+                                                                        "node":  "Switch: kind",
+                                                                        "type":  "main",
+                                                                        "index":  0
+                                                                    }
+                                                                ]
+                                                            ]
+                                               },
+                        "Switch: kind":  {
+                                             "main":  [
+                                                          [
+                                                              {
+                                                                  "node":  "TG: getFile (photo)",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              }
+                                                          ],
+                                                          [
+                                                              {
+                                                                  "node":  "Merge: voice+text",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              }
+                                                          ],
+                                                          [
+                                                              {
+                                                                  "node":  "Merge: voice+text",
+                                                                  "type":  "main",
+                                                                  "index":  1
+                                                              }
+                                                          ]
+                                                      ]
+                                         },
+                        "TG: getFile (photo)":  {
+                                                    "main":  [
+                                                                 [
+                                                                     {
+                                                                         "node":  "Merge: all",
+                                                                         "type":  "main",
+                                                                         "index":  1
+                                                                     }
+                                                                 ]
+                                                             ]
+                                                },
+                        "Merge: voice+text":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "Merge: all",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "Merge: all":  {
+                                           "main":  [
+                                                        [
+                                                            {
+                                                                "node":  "Code: aggregate items",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            }
+                                                        ]
+                                                    ]
+                                       },
+                        "Code: aggregate items":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "AI Agent: Анализ доклада",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "OpenRouter Chat Model":  {
+                                                      "ai_languageModel":  [
+                                                                               [
+                                                                                   {
+                                                                                       "node":  "AI Agent: Анализ доклада",
+                                                                                       "type":  "ai_languageModel",
+                                                                                       "index":  0
+                                                                                   }
+                                                                               ]
+                                                                           ]
+                                                  },
+                        "Structured Output Parser":  {
+                                                         "ai_outputParser":  [
+                                                                                 [
+                                                                                     {
+                                                                                         "node":  "AI Agent: Анализ доклада",
+                                                                                         "type":  "ai_outputParser",
+                                                                                         "index":  0
+                                                                                     }
+                                                                                 ]
+                                                                             ]
+                                                     },
+                        "AI Agent: Анализ доклада":  {
+                                                         "main":  [
+                                                                      [
+                                                                          {
+                                                                              "node":  "Set: report row",
+                                                                              "type":  "main",
+                                                                              "index":  0
+                                                                          }
+                                                                      ]
+                                                                  ]
+                                                     },
+                        "Set: report row":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "PG: INSERT reports",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "PG: INSERT reports":  {
+                                                   "main":  [
+                                                                [
+                                                                    {
+                                                                        "node":  "Set: parse extracted",
+                                                                        "type":  "main",
+                                                                        "index":  0
+                                                                    }
+                                                                ]
+                                                            ]
+                                               },
+                        "Set: parse extracted":  {
+                                                     "main":  [
+                                                                  [
+                                                                      {
+                                                                          "node":  "Split: defects (PG)",
+                                                                          "type":  "main",
+                                                                          "index":  0
+                                                                      },
+                                                                      {
+                                                                          "node":  "GSheets: append Отчёты",
+                                                                          "type":  "main",
+                                                                          "index":  0
+                                                                      },
+                                                                      {
+                                                                          "node":  "Split: defects (GS)",
+                                                                          "type":  "main",
+                                                                          "index":  0
+                                                                      },
+                                                                      {
+                                                                          "node":  "TG: Бригадиру — принято",
+                                                                          "type":  "main",
+                                                                          "index":  0
+                                                                      },
+                                                                      {
+                                                                          "node":  "Switch: priority",
+                                                                          "type":  "main",
+                                                                          "index":  0
+                                                                      },
+                                                                      {
+                                                                          "node":  "PG: DELETE pending",
+                                                                          "type":  "main",
+                                                                          "index":  0
+                                                                      }
+                                                                  ]
+                                                              ]
+                                                 },
+                        "Split: defects (PG)":  {
+                                                    "main":  [
+                                                                 [
+                                                                     {
+                                                                         "node":  "Set: defect row (PG)",
+                                                                         "type":  "main",
+                                                                         "index":  0
+                                                                     }
+                                                                 ]
+                                                             ]
+                                                },
+                        "Set: defect row (PG)":  {
+                                                     "main":  [
+                                                                  [
+                                                                      {
+                                                                          "node":  "PG: INSERT report_defects",
+                                                                          "type":  "main",
+                                                                          "index":  0
+                                                                      }
+                                                                  ]
+                                                              ]
+                                                 },
+                        "Split: defects (GS)":  {
+                                                    "main":  [
+                                                                 [
+                                                                     {
+                                                                         "node":  "GSheets: append Замечания",
+                                                                         "type":  "main",
+                                                                         "index":  0
+                                                                     }
+                                                                 ]
+                                                             ]
+                                                },
+                        "Switch: priority":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "TG: Руководителю 🚨",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ],
+                                                              [
+                                                                  {
+                                                                      "node":  "TG: Руководителю (дайджест)",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ]
+                                                          ]
+                                             }
+                    },
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "callerPolicy":  "workflowsFromSameOwner",
+                     "availableInMCP":  false
+                 },
+    "meta":  {
+                 "templateCredsSetupCompleted":  true
+             }
+}
